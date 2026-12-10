@@ -84,6 +84,7 @@ WailoLogD2WDuplicateOfLinked = Dolibarr vers Wailo : le contact %s est un doublo
 WailoLogD2WDuplicateLinked = Dolibarr vers Wailo : doublon, contact Dolibarr %s relié à Wailo %s
 WailoLogD2WLivecardIgnored = Dolibarr vers Wailo : Wailo %s est une copie de LiveCard (tenue par son propriétaire) : changement Dolibarr ignoré
 WailoLogD2WUpdated = Dolibarr vers Wailo : modifié Wailo %s (%s)
+WailoLogD2WConflict = Changé des deux côtés depuis le dernier passage : Wailo %s et contact Dolibarr %s, la valeur Dolibarr est gardée pour %s
 WailoLogD2WDeleted = Dolibarr vers Wailo : supprimé dans Dolibarr, mis à la corbeille de Wailo : %s
 WailoLogD2WOwnedByMember = Dolibarr vers Wailo : Wailo %s appartient à un membre, à retirer du répertoire par un humain
 WailoLogCursorExpired = Fil des changements de Wailo expiré (410) : nouvel import initial

@@ -338,6 +338,69 @@ class WailoMapper
     }
 
     /**
+     * View fields changed in Dolibarr since the stored view: the ones a PATCH sends to Wailo.
+     *
+     * @param array<string,?string> $before Previous view
+     * @param array<string,?string> $after  Current view
+     * @return string[]
+     */
+    public static function changedFields(array $before, array $after)
+    {
+        $out = array();
+        foreach ($after as $f => $v) {
+            if (!self::sameValue($f, $before[$f] ?? null, $v)) {
+                $out[] = $f;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Last Wailo state seen, to keep after a PATCH accepted by Wailo.
+     * By default, the state returned by the PATCH (the echo of the sending is not received again). But a field changed
+     * in Wailo since the last synchronisation and not sent from Dolibarr keeps its old value: the reading of /changes
+     * that follows in the same pass still sees the change and writes it to Dolibarr (before 1.0.1 it was swallowed).
+     *
+     * @param array<string,?string> $base  Last Wailo state seen (stored)
+     * @param string[]              $sent  View fields sent from Dolibarr
+     * @param array<string,?string> $seen  Wailo state read just before the PATCH
+     * @param array<string,?string> $fresh Wailo state returned by the PATCH
+     * @return array<string,?string>
+     */
+    public static function wviewAfterPush(array $base, array $sent, array $seen, array $fresh)
+    {
+        $out = $fresh;
+        foreach ($fresh as $f => $v) {
+            if (array_key_exists($f, $base) && array_key_exists($f, $seen) && !in_array($f, $sent, true)
+                && !self::sameValue($f, $base[$f], $seen[$f])) {
+                $out[$f] = $base[$f];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Fields changed on both sides since the last synchronisation, to different values: Dolibarr wins on them.
+     *
+     * @param array<string,?string> $base  Last Wailo state seen (stored)
+     * @param string[]              $sent  View fields sent from Dolibarr
+     * @param array<string,?string> $after Current Dolibarr view
+     * @param array<string,?string> $seen  Wailo state read just before the PATCH
+     * @return string[]
+     */
+    public static function bothSidesChanged(array $base, array $sent, array $after, array $seen)
+    {
+        $out = array();
+        foreach ($sent as $f) {
+            if (array_key_exists($f, $base) && array_key_exists($f, $seen)
+                && !self::sameValue($f, $base[$f], $seen[$f]) && !self::sameValue($f, $seen[$f], $after[$f] ?? null)) {
+                $out[] = $f;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * PATCH body: only the fields changed in Dolibarr, applied on the freshly read Wailo contact.
      * Lists (emails, phones, addresses) are rebuilt from the full Wailo list: only the entry held
      * by the Dolibarr slot changes, the rest is kept as is.

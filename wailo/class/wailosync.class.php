@@ -33,6 +33,8 @@
  * A contact removed in Wailo is never deleted from Dolibarr: it is made inactive, with a private note, and its link is
  * kept asleep. If the contact comes back in Wailo, the same Dolibarr contact is made active again (never a second one).
  * If a Dolibarr user makes it active again first, it is sent back to Wailo as a new contact.
+ * Same contact changed on both sides between two passes: changes to different fields are kept on both sides; on the
+ * same field, the Dolibarr value wins (it is sent first) and the conflict is written in the journal.
  */
 
 require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
@@ -666,8 +668,13 @@ class WailoSync
                 $this->saveLink($wid);
                 continue;
             }
+            // Last Wailo state seen: a change made in Wailo since then must not be swallowed by this sending.
+            $base = $link['wview'] ? $link['wview'] : $link['view'];
+            $sent = WailoMapper::changedFields($link['view'], $after);
+            $seen = null;
             $accepted = false;
             for ($try = 0; $try < 3; $try++) {
+                $seen = WailoMapper::wailoView($wc, $this->withSocials, $this->withNote); // Wailo just before this try
                 $body = WailoMapper::patchBody($link['view'], $after, $wc, $link['placeholder'], $link['digits']);
                 if (!$body) {
                     $accepted = true;
@@ -695,9 +702,15 @@ class WailoSync
             if (!$accepted) {
                 continue; // old view kept: the change is still pending
             }
+            // Same field changed on both sides: the Dolibarr value was sent and wins (it is now in Wailo too).
+            $both = WailoMapper::bothSidesChanged($base, $sent, $after, $seen);
+            if ($both) {
+                $this->log('warning', 'D2WConflict', array($wid, $link['doli_id'], implode(',', $both)));
+            }
             $this->links[$wid]['etag'] = $wc['etag'];
             $this->links[$wid]['view'] = $after;
-            $this->links[$wid]['wview'] = WailoMapper::wailoView($wc, $this->withSocials, $this->withNote);
+            // A change made in Wailo meanwhile on another field stays to receive: pullWailo() writes it just after.
+            $this->links[$wid]['wview'] = WailoMapper::wviewAfterPush($base, $sent, $seen, WailoMapper::wailoView($wc, $this->withSocials, $this->withNote));
             $this->links[$wid]['digits'] = WailoMapper::slotDigits($wc);
             $this->saveLink($wid);
             $this->deleteState('skip:w' . $wid);

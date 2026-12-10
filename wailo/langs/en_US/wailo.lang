@@ -84,6 +84,7 @@ WailoLogD2WDuplicateOfLinked = Dolibarr to Wailo: contact %s is a duplicate of a
 WailoLogD2WDuplicateLinked = Dolibarr to Wailo: duplicate, Dolibarr contact %s linked to Wailo %s
 WailoLogD2WLivecardIgnored = Dolibarr to Wailo: Wailo %s is a LiveCard copy (managed by its owner): Dolibarr change ignored
 WailoLogD2WUpdated = Dolibarr to Wailo: modified Wailo %s (%s)
+WailoLogD2WConflict = Changed on both sides since the last pass: Wailo %s and Dolibarr contact %s, the Dolibarr value is kept for %s
 WailoLogD2WDeleted = Dolibarr to Wailo: deleted in Dolibarr, moved to the Wailo trash: %s
 WailoLogD2WOwnedByMember = Dolibarr to Wailo: Wailo %s belongs to a member, to be removed from the directory by a human
 WailoLogCursorExpired = Wailo change feed expired (410): new initial import

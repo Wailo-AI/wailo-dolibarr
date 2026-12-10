@@ -1,5 +1,12 @@
 # CHANGELOG WAILO FOR [DOLIBARR ERP & CRM](https://www.dolibarr.org)
 
+## 1.0.1
+
+Fix: when the same contact was changed in Wailo and in Dolibarr between two passes, the Wailo change was lost (it never
+reached Dolibarr, and Wailo kept it alone). Now changes to different fields are kept on both sides. When the same field
+was changed on both sides, the Dolibarr value wins on both sides (as before) and the conflict is written in the journal.
+Tested on Dolibarr 20.0.4 and 24.0.3.
+
 ## 1.0.0
 
 First stable version. A key revoked or no longer valid (Wailo answers 401) now stops the synchronisation at once with a

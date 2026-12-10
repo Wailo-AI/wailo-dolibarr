@@ -6,6 +6,8 @@ Two-way synchronisation of Dolibarr contacts with [Wailo](https://wailo.ai):
 
 - contacts created, modified or deleted in Dolibarr are sent to Wailo, and the other way round;
 - a scheduled job runs one pass every 5 minutes, plus a "Synchronise now" button;
+- a contact changed on both sides between two passes keeps both changes; when the same field was changed on both
+  sides, the Dolibarr value wins and the conflict is written in the journal;
 - a contact removed in Wailo is never deleted from Dolibarr: it becomes inactive, with a private note; if it comes
   back in Wailo, the same Dolibarr contact becomes active again (no duplicate);
 - safeguards: at most 5 deletions (or deactivations) per pass, human confirmation above 50 operations,
